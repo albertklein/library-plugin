@@ -1,0 +1,22 @@
+{
+  "name": "library-mcp",
+  "displayName": "Library Loans",
+  "owner": {
+    "name": "Albert Klein"
+  },
+  "metadata": {
+    "description": "Library Loans plugin for Cursor (check loans and due dates, renew with confirmation).",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "library-mcp",
+      "source": ".",
+      "description": "Check loans and due dates at Stadtbibliothek Sindelfingen and renew items with confirmation.",
+      "version": "0.1.0",
+      "homepage": "https://github.com/albertklein/library-plugin",
+      "repository": "https://github.com/albertklein/library-plugin"
+    }
+  ],
+  "homepage": "https://github.com/albertklein/library-plugin"
+}

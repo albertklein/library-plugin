@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "library-mcp",
+  "version": "0.1.0",
+  "description": "Check loans and due dates at Stadtbibliothek Sindelfingen and renew items with confirmation.",
+  "author": {
+    "name": "Albert Klein"
+  },
+  "keywords": [
+    "mcp",
+    "library",
+    "bibliothek",
+    "sindelfingen",
+    "loans"
+  ],
+  "homepage": "https://github.com/albertklein/library-plugin",
+  "repository": "https://github.com/albertklein/library-plugin",
+  "license": "MIT"
+}
