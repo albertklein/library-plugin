@@ -44,10 +44,19 @@ time). Never put those values in the repo or in chat.
 You can also point Cursor at this GitHub repository from a team marketplace
 (Teams or Enterprise): [Dashboard → Plugins & MCPs](https://cursor.com/dashboard/plugins).
 
-The Cursor plugin manifest is `.cursor-plugin/plugin.json`. The Agent Plugins
-manifest is the root `plugin.json`. Cursor expands `${CURSOR_PLUGIN_ROOT}` in
-`mcp.json` to the plugin install path. It does not expand the Agent Plugins
-`${PLUGIN_ROOT}` placeholder. See the [Plugins reference](https://cursor.com/docs/reference/plugins).
+The [Cursor/Grok manifest](.cursor-plugin/plugin.json) selects
+[`.cursor-plugin/mcp.json`](.cursor-plugin/mcp.json) via `mcpServers`.
+It uses `${CURSOR_PLUGIN_ROOT}` and the account variable from the plugin
+settings. See the [Plugins reference](https://docs.grok.com/build/agents-window/reference/plugins).
+
+### Agent Plugins 1.0
+
+Clients implementing the [Agent Plugins specification](https://agent-plugins.org/specification)
+read `plugin.json` and `mcp.json` at the repository root. They start the
+server in the plugin directory by default. Configure your client to pass
+`LIBRARY_SINDELFINGEN_ACCOUNTS` directly to the server process through its
+private environment settings. The standard leaves arbitrary placeholders
+literal. If your client cannot inject secrets, use the manual stdio setup below.
 
 The plugin checkout has no `dist/` or `node_modules/`. `tools/start-plugin.mjs`
 installs locked dependencies with lifecycle scripts disabled and caches the
@@ -91,7 +100,7 @@ MCP client if these data must stay on your machine.
 
 ### Register with an MCP client
 
-If you install this as a Cursor plugin, the repo already ships this `mcp.json`
+If you install this as a Cursor plugin, the repo already ships this `.cursor-plugin/mcp.json`
 (use it as-is):
 
 ```json
@@ -210,6 +219,7 @@ connector settings and does not load a checkout `.env`.
 
 ```
 .cursor-plugin/plugin.json       Cursor Plugin manifest (name, variables schema)
+.cursor-plugin/mcp.json          Cursor and Grok Build stdio settings
 .cursor-plugin/marketplace.json  Team marketplace catalog (plugin at repo root)
 plugin.json                      Agent Plugins manifest (version must match package.json)
 mcp.json                         stdio MCP server: node tools/start-plugin.mjs
@@ -221,8 +231,8 @@ src/                             MCP server source
 
 ```sh
 npm run dev         # run via tsx
-npm test            # vitest
-npm run test:plugin # stdio smoke test with synthetic credentials
+npm test            # Vitest, including offline JSON Schema validation
+npm run test:plugin # validate manifests and start both stdio configurations with test credentials
 npm run typecheck   # tsc --noEmit
 npm run build       # compile to dist/
 ```

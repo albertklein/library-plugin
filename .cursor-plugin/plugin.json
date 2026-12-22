@@ -22,9 +22,12 @@
         "description": "JSON array of accounts with id, user (library card number) and password. Enter only in the connector settings."
       }
     },
-    "required": ["LIBRARY_SINDELFINGEN_ACCOUNTS"]
+    "required": [
+      "LIBRARY_SINDELFINGEN_ACCOUNTS"
+    ]
   },
   "homepage": "https://github.com/albertklein/library-plugin",
   "repository": "https://github.com/albertklein/library-plugin",
-  "license": "MIT"
+  "license": "MIT",
+  "mcpServers": "./.cursor-plugin/mcp.json"
 }

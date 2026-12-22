@@ -1,3 +1,5 @@
+import "./validate-manifests.mjs";
+import { resolve } from "node:path";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -12,7 +14,14 @@ const agentPlugin = JSON.parse(readFileSync("plugin.json", "utf8"));
 const repo = "https://github.com/albertklein/library-plugin";
 
 assert.equal(mcp.$schema, "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json");
-assert.equal(library.cwd, "${CURSOR_PLUGIN_ROOT}");
+assert.equal(plugin.mcpServers, "./.cursor-plugin/mcp.json");
+const cursor = JSON.parse(readFileSync(plugin.mcpServers, "utf8")).mcpServers.library;
+assert.equal(cursor.cwd, "${CURSOR_PLUGIN_ROOT}");
+assert.equal(library.cwd, undefined);
+assert.equal(library.env, undefined);
+assert.equal(cursor.type, library.type);
+assert.equal(cursor.command, library.command);
+assert.deepEqual(cursor.args, library.args);
 assert.equal(library.type, "stdio");
 assert.equal(plugin.name, "library-mcp");
 assert.equal(plugin.displayName, "Library Loans");
@@ -43,13 +52,19 @@ assert.equal(marketplace.plugins?.[0]?.homepage, repo);
 assert.equal(marketplace.plugins?.[0]?.repository, repo);
 const [key] = plugin.variables.required;
 assert.equal(key, "LIBRARY_SINDELFINGEN_ACCOUNTS");
-assert.equal(library.env[key], "${" + key + "}");
+assert.equal(cursor.env[key], "${" + key + "}");
 
-for (let run = 1; run <= 2; run++) {
+const fixture = JSON.stringify([{ id: "demo", user: "fixture", password: "fixture" }]);
+const root = resolve(import.meta.dirname, "..");
+for (const [mode, config] of [["Agent Plugins", library], ["Cursor/Grok", cursor]]) {
   const client = new Client({ name: "plugin-smoke", version: "1.0.0" });
+  // Resolve the manifest like the corresponding client, including secret injection.
+  const cwd = config.cwd?.replace("${CURSOR_PLUGIN_ROOT}", root) ?? root;
+  const env = config.env
+    ? { [key]: config.env[key].replace("${" + key + "}", fixture) }
+    : { [key]: fixture };
   const transport = new StdioClientTransport({
-    command: library.command, args: library.args, cwd: process.cwd(),
-    env: { [key]: JSON.stringify([{ id: "demo", user: "fixture", password: "fixture" }]) },
+    command: config.command, args: config.args, cwd, env,
   });
   try {
     await client.connect(transport);
@@ -62,7 +77,7 @@ for (let run = 1; run <= 2; run++) {
     });
     assert.equal(result.isError, true);
     assert.match(result.content[0].text, /confirm: true/);
-    console.log("Plugin startup, tool discovery and renewal guard passed (run %d)", run);
+    console.log("Plugin startup, tool discovery and renewal guard passed (%s)", mode);
   } finally {
     await client.close();
   }
