@@ -1,0 +1,50 @@
+{
+  "name": "library-mcp",
+  "version": "0.1.0",
+  "description": "Local MCP server for library account loans and due dates",
+  "type": "module",
+  "bin": {
+    "library-mcp": "dist/server.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "dev": "tsx src/server.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "delegate": "node tools/opencode-delegate.mjs",
+    "delegate:review": "node tools/opencode-delegate.mjs review",
+    "delegate:implement": "node tools/opencode-delegate.mjs implement",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test:plugin": "node test/plugin-smoke.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "library",
+    "bibliothek",
+    "sindelfingen"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.0",
+    "cheerio": "^1.0.0",
+    "dotenv": "^16.4.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.5.0",
+    "vitest": "^4.1.11"
+  },
+  "overrides": {
+    "parse5": "^8.1.1",
+    "css-what": "^8.1.0"
+  }
+}

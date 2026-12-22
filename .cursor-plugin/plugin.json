@@ -1,0 +1,19 @@
+{
+  "name": "library-mcp",
+  "displayName": "Library Loans",
+  "version": "0.1.0",
+  "description": "Check loans and due dates at Stadtbibliothek Sindelfingen and renew items with confirmation.",
+  "author": { "name": "albertklein" },
+  "license": "MIT",
+  "variables": {
+    "type": "object",
+    "properties": {
+      "LIBRARY_SINDELFINGEN_ACCOUNTS": {
+        "type": "string",
+        "title": "Library accounts (private JSON)",
+        "description": "JSON array of accounts with id, user (library card number) and password. Enter only in the connector settings."
+      }
+    },
+    "required": ["LIBRARY_SINDELFINGEN_ACCOUNTS"]
+  }
+}

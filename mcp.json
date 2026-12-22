@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "library": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["tools/start-plugin.mjs"],
+      "cwd": "${CURSOR_PLUGIN_ROOT}",
+      "env": {
+        "LIBRARY_SINDELFINGEN_ACCOUNTS": "${LIBRARY_SINDELFINGEN_ACCOUNTS}"
+      }
+    }
+  }
+}

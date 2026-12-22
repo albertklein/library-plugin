@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+opencode.json
+*.log
+.DS_Store
+scripts/
+.opencode-runs/
+.codex/
+.env.*
+!.env.example
+*.local
