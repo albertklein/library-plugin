@@ -229,6 +229,11 @@ src/                             MCP server source
 
 ## Development
 
+Cheerio's selectors still import `isTag` from `domutils`. The local
+`compat/domutils` package re-exports it from `domhandler` and delegates the
+remaining API to the patched `domutils` package (npm alias `domutils-v4`).
+Keep both files in the plugin cache inputs until the selectors support v4 directly.
+
 ```sh
 npm run dev         # run via tsx
 npm test            # Vitest, including offline JSON Schema validation

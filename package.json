@@ -7,7 +7,8 @@
     "library-mcp": "dist/server.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "compat/domutils"
   ],
   "engines": {
     "node": "^20.19.0 || ^22.13.0 || >=24.0.0"
@@ -34,6 +35,9 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.0",
     "cheerio": "^1.0.0",
+    "domhandler": "^5.0.3",
+    "domutils": "file:compat/domutils",
+    "domutils-v4": "npm:domutils@^4.1.0",
     "dotenv": "^16.4.5",
     "zod": "^4.6.7"
   },
@@ -46,6 +50,7 @@
   },
   "overrides": {
     "parse5": "^8.1.1",
-    "css-what": "^8.1.0"
+    "css-what": "^8.1.0",
+    "domutils": "$domutils"
   }
 }

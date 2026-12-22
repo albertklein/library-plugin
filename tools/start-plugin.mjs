@@ -14,6 +14,7 @@ if (!accounts?.trim() || accounts.startsWith("$")) {
 const root = import.meta.dirname;
 const project = dirname(root);
 const files = ["package.json", "package-lock.json", "tsconfig.json",
+  "compat/domutils/package.json", "compat/domutils/index.js",
   ...readdirSync(join(project, "src"), { recursive: true })
     .filter(name => name.endsWith(".ts")).sort().map(name => join("src", name))];
 const hash = createHash("sha256").update(process.version + process.platform + process.arch);

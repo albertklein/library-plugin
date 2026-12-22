@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 // hoisted and nested node_modules copy of tinypool.
 const lockfile = JSON.parse(
   readFileSync(new URL("../package-lock.json", import.meta.url), "utf8"),
-) as { packages?: Record<string, { version?: string }> };
+) as { packages?: Record<string, { version?: string; name?: string; link?: boolean; resolved?: string }> };
 
 const packages = lockfile.packages ?? {};
 
@@ -50,4 +50,16 @@ describe("locked tinypool dependency", () => {
 
     expect(vulnerable, `vulnerable tinypool copies locked: ${vulnerable.join(", ")}`).toEqual([]);
   });
+});
+
+it("requires domutils >=4.1.0, including npm aliases and nested copies", () => {
+  const copies = Object.entries(packages).filter(([path, pkg]) => {
+    if (pkg.link && pkg.resolved === "compat/domutils") return false;
+    return pkg.name === "domutils" || /(^|\/)node_modules\/domutils$/.test(path);
+  });
+  expect(copies.length).toBeGreaterThan(0);
+  for (const [path, pkg] of copies) {
+    const [major, minor] = versionComponents(pkg.version ?? "") ?? [0, 0];
+    expect(major > 4 || (major === 4 && minor >= 1), `${path}@${pkg.version}`).toBe(true);
+  }
 });
