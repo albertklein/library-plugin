@@ -3,8 +3,16 @@
   "displayName": "Library Loans",
   "version": "0.1.0",
   "description": "Check loans and due dates at Stadtbibliothek Sindelfingen and renew items with confirmation.",
-  "author": { "name": "albertklein" },
-  "license": "MIT",
+  "author": {
+    "name": "Albert Klein"
+  },
+  "keywords": [
+    "mcp",
+    "library",
+    "bibliothek",
+    "sindelfingen",
+    "loans"
+  ],
   "variables": {
     "type": "object",
     "properties": {
@@ -15,5 +23,8 @@
       }
     },
     "required": ["LIBRARY_SINDELFINGEN_ACCOUNTS"]
-  }
+  },
+  "homepage": "https://github.com/albertklein/library-plugin",
+  "repository": "https://github.com/albertklein/library-plugin",
+  "license": "MIT"
 }

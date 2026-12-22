@@ -1,10 +1,15 @@
-# library-mcp
+# Library Loans (`library-mcp`)
 
-Local MCP (Model Context Protocol) server that reads your public library
-account and exposes loans and due dates as MCP tools.
+A Cursor / Agent Plugin with a local MCP (Model Context Protocol) server that
+reads your public library account and exposes loans and due dates as MCP tools.
 
 Currently supports the **Stadtbibliothek Sindelfingen** (OCLC "OPEN" web
 OPAC). The adapter interface makes it easy to add further libraries.
+
+Repository: https://github.com/albertklein/library-plugin
+
+Requires [Node.js](https://nodejs.org/) 22.13+ (22.x) or Node.js 24 LTS with npm.
+Use the committed lockfile to install the tested parser versions.
 
 ## Tools
 
@@ -15,27 +20,47 @@ OPAC). The adapter interface makes it easy to add further libraries.
 | `renew_loan`     | Renews a single loan (`account`, `copy_id` from `list_loans`, `confirm: true`). |
 | `renew_loans`    | Renews several loans in one native batch (`account`, `copy_ids`, `confirm: true`). |
 
-Credentials are read from the environment (or a `.env` file); they are only
-ever sent to the library server and are never included in tool output.
-
 `barcode` is the number printed on the item; `copy_id` is the internal identifier
 used for renewals. Barcodes are read from the catalogue's copy details and matched
 by borrowed status and due date. Missing, unavailable or ambiguous details are
 reported as `barcode: unbekannt`. Successfully resolved barcodes are cached for
 the server session; the first query makes additional catalogue requests.
 
-## Setup
+## Install
 
-Use Node.js 22.13+ (22.x) or Node.js 24 LTS with npm. Use the committed
-lockfile to install the tested parser versions.
+### Cursor plugin
+
+Clone this repository (or use it as a plugin repo in Cursor):
+
+```sh
+git clone https://github.com/albertklein/library-plugin.git
+```
+
+For a local Cursor install, copy or symlink the folder to
+`~/.cursor/plugins/local/library-mcp`, then restart Cursor. Set
+`LIBRARY_SINDELFINGEN_ACCOUNTS` under **Plugins → Configure** (or at install
+time). Never put those values in the repo or in chat.
+
+You can also point Cursor at this GitHub repository from a team marketplace
+(Teams or Enterprise): [Dashboard → Plugins & MCPs](https://cursor.com/dashboard/plugins).
+
+The Cursor plugin manifest is `.cursor-plugin/plugin.json`. The Agent Plugins
+manifest is the root `plugin.json`. Cursor expands `${CURSOR_PLUGIN_ROOT}` in
+`mcp.json` to the plugin install path. It does not expand the Agent Plugins
+`${PLUGIN_ROOT}` placeholder. See the [Plugins reference](https://cursor.com/docs/reference/plugins).
+
+The plugin checkout has no `dist/` or `node_modules/`. `tools/start-plugin.mjs`
+installs locked dependencies with lifecycle scripts disabled and caches the
+build under `~/.cache/library-mcp`. It ignores the checkout's `.env`. A cold
+start may need network access to npm and a reconnect after the build.
+
+### Local MCP server
 
 ```sh
 npm ci
 npm run build
-cp .env.example .env   # then fill in your Ausweisnummer and Kennwort
+cp .env.example .env   # then fill in LIBRARY_SINDELFINGEN_ACCOUNTS
 ```
-
-## Usage
 
 Run the server on stdio (the way MCP clients launch it):
 
@@ -59,14 +84,36 @@ MCP client if these data must stay on your machine.
 2. In the connector settings, set `LIBRARY_SINDELFINGEN_ACCOUNTS` to the JSON
    array shown below. Keep credentials out of chat and source control.
 3. Allow access to npm for the first build and to the library for account
-   requests. The launcher installs locked dependencies with lifecycle scripts
-   disabled and caches the build under `~/.cache/library-mcp`. It ignores the
-   checkout's `.env`. A cold start may require reconnecting after the build.
+   requests.
 4. Check that four tools appear. Try “Welche Medien sind diese Woche fällig?”
    Keep approval enabled for both renewal tools. Only approve after checking
    the account and titles. The server requires `confirm: true` for renewals.
 
 ### Register with an MCP client
+
+If you install this as a Cursor plugin, the repo already ships this `mcp.json`
+(use it as-is):
+
+```json
+{
+  "mcpServers": {
+    "library": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["tools/start-plugin.mjs"],
+      "cwd": "${CURSOR_PLUGIN_ROOT}",
+      "env": {
+        "LIBRARY_SINDELFINGEN_ACCOUNTS": "${LIBRARY_SINDELFINGEN_ACCOUNTS}"
+      }
+    }
+  }
+}
+```
+
+For a manual user-level MCP config that is not loaded as a plugin, replace
+`${CURSOR_PLUGIN_ROOT}` with the absolute path to your local clone, and set
+`LIBRARY_SINDELFINGEN_ACCOUNTS` in that server's `env`. Do not commit real
+credentials.
 
 Example for Claude Desktop / other stdio-based MCP clients (multi-account):
 
@@ -75,7 +122,7 @@ Example for Claude Desktop / other stdio-based MCP clients (multi-account):
   "mcpServers": {
     "library": {
       "command": "node",
-      "args": ["/path/to/library-mcp/dist/server.js"],
+      "args": ["/path/to/library-plugin/dist/server.js"],
       "env": {
         "LIBRARY_SINDELFINGEN_ACCOUNTS": "[{\"id\":\"alpha\",\"user\":\"11111\",\"password\":\"...\"},{\"id\":\"beta\",\"user\":\"22222\",\"password\":\"...\"}]"
       }
@@ -91,7 +138,7 @@ Legacy single-account (still works):
   "mcpServers": {
     "library": {
       "command": "node",
-      "args": ["/path/to/library-mcp/dist/server.js"],
+      "args": ["/path/to/library-plugin/dist/server.js"],
       "env": {
         "LIBRARY_SINDELFINGEN_USER": "your-ausweisnummer",
         "LIBRARY_SINDELFINGEN_PASSWORD": "your-kennwort"
@@ -107,17 +154,21 @@ Legacy single-account (still works):
 
 | Variable                            | Description                                     | Default                                  |
 | ----------------------------------- | ----------------------------------------------- | ----------------------------------------- |
-| `LIBRARY_SINDELFINGEN_ACCOUNTS`     | JSON array of accounts, each with `id`, `user`, `password`. | – (required if not using legacy)         |
+| `LIBRARY_SINDELFINGEN_ACCOUNTS`     | JSON array of accounts, each with `id`, `user`, `password`. | – (required for the plugin)              |
 | `LIBRARY_SINDELFINGEN_BASE_URL`     | OPAC start page.                                | `https://bibliothek.komm.one/sindelfingen` |
 | `LIBRARY_SINDELFINGEN_ACCOUNT_URL`  | "Mein Konto" page (auto-discovered normally).   | – (optional)                              |
 
 Example `LIBRARY_SINDELFINGEN_ACCOUNTS`:
+
 ```json
 [
   {"id": "alpha", "user": "11111", "password": "..."},
   {"id": "beta", "user": "22222", "password": "..."}
 ]
 ```
+
+`id` is a short local label used by the tools (`account`). `user` is the
+library card number (Ausweisnummer). `password` is the library Kennwort.
 
 ### Legacy single-account (still supported)
 
@@ -135,13 +186,45 @@ accepted cookies only to the issuing host and matching paths.
 
 If both configuration styles are set, `LIBRARY_SINDELFINGEN_ACCOUNTS` takes precedence over the single-account credentials.
 
+The Cursor plugin launcher reads `LIBRARY_SINDELFINGEN_ACCOUNTS` from the
+connector settings and does not load a checkout `.env`.
+
+## Privacy and data handling
+
+- Account requests go only to the configured library host. The default is
+  `https://bibliothek.komm.one/sindelfingen`. Redirects and form posts stay
+  on that host.
+- Library card numbers and passwords stay in local environment files or in
+  the plugin / connector settings. They are sent to the library to log in
+  and are never included in tool output.
+- Loan titles, due dates, barcodes and copy ids are returned to the MCP
+  client that started the server. On a cloud bot, that process and those
+  results leave your machine.
+- Renewals change due dates at the library. Both renewal tools refuse to
+  run unless the caller passes `confirm: true`. Keep client approval enabled
+  and confirm the account and titles before approving.
+- The first plugin start may contact the npm registry to install locked
+  dependencies. That install does not receive library credentials.
+
+## Layout
+
+```
+.cursor-plugin/plugin.json       Cursor Plugin manifest (name, variables schema)
+.cursor-plugin/marketplace.json  Team marketplace catalog (plugin at repo root)
+plugin.json                      Agent Plugins manifest (version must match package.json)
+mcp.json                         stdio MCP server: node tools/start-plugin.mjs
+tools/start-plugin.mjs           Plugin launcher (cached install + build)
+src/                             MCP server source
+```
+
 ## Development
 
 ```sh
-npm run dev        # run via tsx
-npm test           # vitest
+npm run dev         # run via tsx
+npm test            # vitest
 npm run test:plugin # stdio smoke test with synthetic credentials
-npm run typecheck  # tsc --noEmit
+npm run typecheck   # tsc --noEmit
+npm run build       # compile to dist/
 ```
 
 Delegate a focused review or implementation to NVIDIA Nemotron 3.5 Super VL

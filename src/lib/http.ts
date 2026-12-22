@@ -128,7 +128,7 @@ export class HttpClient {
     baseUrl: string,
     private readonly fetchFn: FetchFn = fetch,
     private readonly userAgent =
-      "library-mcp/0.1 (local MCP server; https://github.com/albertklein/library-mcp)",
+      "library-mcp/0.1 (local MCP server; https://github.com/albertklein/library-plugin)",
   ) {
     this.origin = checkedUrl(baseUrl).origin;
   }
